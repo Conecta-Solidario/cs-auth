@@ -1,0 +1,84 @@
+package {{package}};
+
+{{#imports}}import {{import}};
+{{/imports}}
+{{#swaggerAnnotations}}
+import io.swagger.annotations.*;
+{{/swaggerAnnotations}}
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import {{javaxPackage}}.validation.constraints.*;
+
+import java.io.Serializable;
+{{#models}}
+{{#model}}
+
+{{>generatedAnnotation}}
+{{#swaggerAnnotations}}
+@ApiModel(description = "{{description}}")
+{{/swaggerAnnotations}}
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+{{#description}}
+/**
+ * {{description}}
+ */
+{{/description}}
+{{#isEnum}}
+{{>enumOuterClass}}
+{{/isEnum}}
+{{^isEnum}}
+public class {{classname}} implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+{{#vars}}
+    {{#isEnum}}
+    {{^isContainer}}
+    {{>enumInnerClass}}
+    {{/isContainer}}
+    {{#isContainer}}
+    {{#mostInnerItems}}
+    {{>enumInnerClass}}
+    {{/mostInnerItems}}
+    {{/isContainer}}
+    {{/isEnum}}
+    {{^isEnum}}
+    {{#swaggerAnnotations}}
+    @ApiModelProperty({{#example}}example = "{{example}}", {{/example}}{{#required}}required = {{required}}, {{/required}}value = "{{description}}")
+    {{/swaggerAnnotations}}
+    {{#required}}
+    @NotNull{{#isString}}
+    @NotBlank{{/isString}}
+    {{/required}}
+    {{#isString}}
+    {{#minLength}}
+    @Size(min = {{minLength}}{{#maxLength}}, max = {{maxLength}}{{/maxLength}})
+    {{/minLength}}
+    {{^minLength}}
+    {{#maxLength}}
+    @Size(max = {{maxLength}})
+    {{/maxLength}}
+    {{/minLength}}
+    {{/isString}}
+    {{#isEmail}}
+    @Email
+    {{/isEmail}}
+    {{#description}}
+    /**
+     * {{description}}
+     */
+    {{/description}}
+    {{#isContainer}}
+    {{{datatypeWithEnum}}} {{name}};
+    {{/isContainer}}
+    {{^isContainer}}
+    {{{datatype}}} {{name}};
+    {{/isContainer}}
+    {{/isEnum}}
+{{/vars}}
+}
+{{/isEnum}}
+{{/model}}
+{{/models}}

@@ -1,0 +1,64 @@
+package {{package}};
+
+{{#imports}}import {{import}};
+{{/imports}}
+{{#swaggerAnnotations}}
+import io.swagger.annotations.*;
+{{/swaggerAnnotations}}
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.NativeWebRequest;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import {{javaxPackage}}.validation.Valid;
+import {{javaxPackage}}.validation.constraints.*;
+
+import java.util.List;
+import java.util.Optional;
+{{#async}}
+import java.util.concurrent.CompletableFuture;
+{{/async}}
+
+{{>generatedAnnotation}}
+{{#swaggerAnnotations}}
+@Api(value = "{{baseName}}", description = "the {{baseName}} API")
+{{/swaggerAnnotations}}
+{{#operations}}
+public interface {{classname}} {
+{{#operation}}
+
+    {{#swaggerAnnotations}}
+    @ApiOperation(value = "{{summary}}", nickname = "{{operationId}}", notes = "{{notes}}"{{#returnBaseType}}, response = {{returnBaseType}}.class{{/returnBaseType}}{{#returnContainer}}, responseContainer = "{{returnContainer}}"{{/returnContainer}}, authorizations = {
+        {{#authMethods}}
+        @Authorization(value = "{{name}}"{{#isOAuth}}, scopes = {
+            {{#scopes}}
+            @AuthorizationScope(scope = "{{scope}}", description = "{{description}}")
+            {{/scopes}}
+        }{{/isOAuth}})
+        {{/authMethods}}
+    })
+    @ApiResponses(value = {
+        {{#responses}}
+        @ApiResponse(code = {{code}}, message = "{{message}}"{{#baseType}}, response = {{baseType}}.class{{/baseType}})
+        {{/responses}}
+    })
+    {{/swaggerAnnotations}}
+    @RequestMapping(
+        method = RequestMethod.{{httpMethod}},
+        value = "{{path}}"{{#singleContentTypes}}{{#hasProduces}},
+        produces = "{{#produces}}{{mediaType}}{{#hasMore}}, {{/hasMore}}{{/produces}}"{{/hasProduces}}{{/singleContentTypes}}{{#singleContentTypes}}{{#hasConsumes}},
+        consumes = "{{#consumes}}{{mediaType}}{{#hasMore}}, {{/hasMore}}{{/consumes}}"{{/hasConsumes}}{{/singleContentTypes}}
+    )
+    {{#responseWrapper}}{{.}}<{{/responseWrapper}}{{#async}}CompletableFuture<{{/async}}ResponseEntity<{{>returnTypes}}>{{#async}}>{{/async}}{{#responseWrapper}}>{{/responseWrapper}} {{operationId}}(
+        {{#allParams}}
+        {{>queryParams}}{{>pathParams}}{{>headerParams}}{{>bodyParams}}{{>formParams}}{{#hasMore}},
+        {{/hasMore}}
+        {{/allParams}}
+    );
+
+{{/operation}}
+}
+{{/operations}}
